@@ -31,12 +31,16 @@ Edited upstream files (backed up to `/root/hwinv-backup-<date>/` first):
 1. Copy this folder to the server, for example from your PC:
    `scp -r C:\snipeit-agent\snipeit-patches\hardware-inventory wisilica@192.168.1.35:/tmp/`
 2. On the server: `sudo bash /tmp/hardware-inventory/install.sh`
-3. In Snipe-IT, **Settings > Categories > Create New**: name `Hardware Inventory`, type **Asset**.
+3. Optional shortcut for steps 4-5 plus the custom fields (Tool Type, Interface, Supported Chips / Product,
+   Project, Operating Voltage, Firmware Version, Condition, Last Checked):
+   `cd /var/www/snipe-it && sudo -u wisilica php /tmp/hardware-inventory/setup-fieldset.php`
+   Safe to re-run; existing items with the same name are reused.
+4. In Snipe-IT, **Settings > Categories > Create New**: name `Hardware Inventory`, type **Asset**.
    Create models in that category (or move existing models into it).
-4. **Settings > Permission Groups > Create New**: name `Hardware Inventory`.
+5. **Settings > Permission Groups > Create New**: name `Hardware Inventory`.
    Grant **Assets: View, Create, Edit** (plus Checkout/Checkin if needed). The list loads
    through the assets API, so View is required.
-5. **People**: edit Roopak, Nofaul, Jayesh and add them to the `Hardware Inventory` group.
+6. **People**: edit Roopak, Nofaul, Jayesh and add them to the `Hardware Inventory` group.
 
 ## Settings (optional, in `.env`)
 
