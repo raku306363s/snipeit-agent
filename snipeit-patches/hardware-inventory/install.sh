@@ -42,9 +42,15 @@ else
     echo "Restore with: cp $BACKUP/* to their places, or send this output to Claude."
     exit 1
   fi
-  awk -v snip="$HERE/sidebar-snippet.blade.php" -v anchor="$ANCHOR" '
-    $0 == anchor { while ((getline line < snip) > 0) print line }
+  # Pass values through ENVIRON: awk -v would eat the backslashes in \App\Models\...
+  SNIP="$HERE/sidebar-snippet.blade.php" ANCHOR="$ANCHOR" awk '
+    $0 == ENVIRON["ANCHOR"] { while ((getline line < ENVIRON["SNIP"]) > 0) print line }
     { print }' "$LAYOUT" > "$LAYOUT.new"
+  if ! grep -q "HWINV-START" "$LAYOUT.new"; then
+    rm -f "$LAYOUT.new"
+    echo "Sidebar insert failed; default.blade.php left unchanged."
+    exit 1
+  fi
   cat "$LAYOUT.new" > "$LAYOUT" && rm -f "$LAYOUT.new"
   echo "Added Hardware Inventory to the sidebar"
 fi
