@@ -20,6 +20,7 @@ use App\Models\Category;
 use App\Models\CustomField;
 use App\Models\CustomFieldset;
 use App\Models\Group;
+use Illuminate\Support\Facades\DB;
 
 $NAME = config('hwinventory.group', 'Hardware Inventory');
 $CATEGORY = trim(explode(',', config('hwinventory.categories', 'Hardware Inventory'))[0]);
@@ -74,7 +75,8 @@ if (! $fieldset) {
     echo "Fieldset '$NAME' already exists\n";
 }
 
-$order = $fieldset->fields()->count();
+$pivot = fn () => DB::table('custom_field_custom_fieldset')->where('custom_fieldset_id', $fieldset->id);
+$order = (int) $pivot()->max('order');
 foreach ($fields as [$fname, $element, $format, $values]) {
     $field = CustomField::where('name', $fname)->first();
     if (! $field) {
@@ -89,7 +91,7 @@ foreach ($fields as [$fname, $element, $format, $values]) {
     } else {
         echo "  Field '$fname' already exists, reusing it\n";
     }
-    if (! $fieldset->fields()->where('custom_fields.id', $field->id)->exists()) {
+    if (! $pivot()->where('custom_field_id', $field->id)->exists()) {
         $fieldset->fields()->attach($field->id, ['required' => 0, 'order' => ++$order]);
         echo "  Added '$fname' to fieldset\n";
     }
